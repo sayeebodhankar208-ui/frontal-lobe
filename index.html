@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontal Lobe Interactive Website</title>
+  <style>
+    body {
+      font-family: "Times New Roman", serif;
+      background: linear-gradient(120deg, #d6eaff, #ffe6f0);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #333;
+      margin-top: 20px;
+      text-shadow: 1px 1px #fff;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    svg {
+      width: 300px;
+      cursor: pointer;
+    }
+    .region {
+      transition: all 0.3s ease;
+      stroke: #555;
+      stroke-width: 2px;
+    }
+    .region:hover {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+    #infoBox {
+      width: 300px;
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    #quizBtn {
+      background: #ffb3c6;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-family: "Times New Roman", serif;
+      margin-top: 15px;
+    }
+    #quizBtn:hover {
+      background: #ffa6d1;
+    }
+    #quizBox {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 10;
+      width: 350px;
+      text-align: center;
+    }
+    #quizBox button {
+      background: #b3e6ff;
+      border: none;
+      padding: 8px 15px;
+      margin-top: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: "Times New Roman", serif;
+    }
+  </style>
+</head>
+<body>
+  <h1>Explore the Frontal Lobe</h1>
+  <div class="container">
+    <svg viewBox="0 0 200 200">
+      <path id="prefrontal" class="region" fill="#ffb3ba" d="M20,100 Q40,20 100,40 Q80,100 20,100Z"></path>
+      <path id="motor" class="region" fill="#ffdfba" d="M100,40 Q160,60 180,100 Q120,100 100,40Z"></path>
+      <path id="broca" class="region" fill="#ffffba" d="M40,120 Q80,100 100,140 Q60,150 40,120Z"></path>
+      <path id="orbitofrontal" class="region" fill="#baffc9" d="M20,100 Q40,160 100,140 Q60,100 20,100Z"></path>
+      <path id="dorsolateral" class="region" fill="#bae1ff" d="M100,40 Q140,60 120,120 Q100,100 100,40Z"></path>
+      <path id="anterior" class="region" fill="#d5b3ff" d="M120,120 Q160,100 180,140 Q140,160 120,120Z"></path>
+    </svg>
+
+    <div id="infoBox">
+      <h2>Click a region</h2>
+      <p>Learn about each part of your frontal lobe!</p>
+      <button id="quizBtn">Take the Quiz</button>
+    </div>
+  </div>
+
+  <div id="quizBox">
+    <h3>Mini Quiz</h3>
+    <p id="question"></p>
+    <div id="options"></div>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const infoData = {
+      prefrontal: {
+        title: "Prefrontal Cortex",
+        text: "Handles decision making, planning, and personality."
+      },
+      motor: {
+        title: "Motor Cortex",
+        text: "Controls voluntary muscle movements and coordination."
+      },
+      broca: {
+        title: "Broca’s Area",
+        text: "Responsible for speech production and language processing."
+      },
+      orbitofrontal: {
+        title: "Orbitofrontal Cortex",
+        text: "Involved in emotion, reward, and social decision-making."
+      },
+      dorsolateral: {
+        title: "Dorsolateral Prefrontal Cortex",
+        text: "Supports working memory, logic, and reasoning."
+      },
+      anterior: {
+        title: "Anterior Cingulate Cortex",
+        text: "Regulates motivation, attention, and emotional control."
+      }
+    };
+
+    const infoBox = document.getElementById("infoBox");
+    const regions = document.querySelectorAll(".region");
+
+    regions.forEach(region => {
+      region.addEventListener("click", () => {
+        const data = infoData[region.id];
+        infoBox.innerHTML = `
+          <h2>${data.title}</h2>
+          <p>${data.text}</p>
+          <button id="quizBtn">Take the Quiz</button>
+        `;
+        document.getElementById("quizBtn").addEventListener("click", startQuiz);
+      });
+    });
+
+    // Quiz setup
+    const quizData = [
+      {
+        q: "Which part helps you plan and make decisions?",
+        options: ["Motor Cortex", "Prefrontal Cortex", "Broca’s Area"],
+        correct: 1
+      },
+      {
+        q: "Which region controls speech production?",
+        options: ["Orbitofrontal Cortex", "Broca’s Area", "Anterior Cingulate"],
+        correct: 1
+      },
+      {
+        q: "Which area manages your emotions and rewards?",
+        options: ["Orbitofrontal Cortex", "Motor Cortex", "Dorsolateral PFC"],
+        correct: 0
+      },
+      {
+        q: "Which part helps maintain attention and motivation?",
+        options: ["Anterior Cingulate", "Prefrontal Cortex", "Motor Cortex"],
+        correct: 0
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const quizBox = document.getElementById("quizBox");
+    const question = document.getElementById("question");
+    const options = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function startQuiz() {
+      quizBox.style.display = "block";
+      currentQ = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[currentQ];
+      question.textContent = q.q;
+      options.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (i === q.correct) score++;
+          currentQ++;
+          if (currentQ < quizData.length) loadQuestion();
+          else showResult();
+        };
+        options.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      question.textContent = `You scored ${score}/${quizData.length}!`;
+      options.innerHTML = "";
+      nextBtn.textContent = "Close";
+      nextBtn.onclick = () => {
+        quizBox.style.display = "none";
+        nextBtn.textContent = "Next";
+      };
+    }
+  </script>
+</body>
+</html>
